@@ -1,23 +1,28 @@
-AlgoDock portable Windows update
+AlgoDock Windows setup and updates (0.16.0+)
 
-1. Finish any operation. Choose Exit AlgoDock from the tray menu; closing the
-   main window only hides it.
-2. Back up %LOCALAPPDATA%\AlgoDock and your configured SET folder.
-   A custom --config / ALGODOCK_CONFIG profile uses its own data directory.
-3. Extract the complete new ZIP into a new program folder. Do not copy only EXE.
-4. Start AlgoDock.exe using the same Windows account and configuration profile.
-   Installations, groups, assignments and the DPAPI-protected pairing are kept
-   in the data profile, independently of the program folder.
-5. Check the SET folder and your installations before removing the old program.
-   SETs now default to the data profile\sets directory. Older default SET
-   folders are copied on first launch when found; original files are kept.
-   Check the migration outcome before deleting old folders. Custom paths stay.
+First installation / moving from a portable ZIP:
+1. Finish operations. Choose Exit AlgoDock from its tray menu.
+2. Back up your data profile and SET folder.
+3. Run AlgoDock-Setup.exe. The default per-user installation is
+   %LOCALAPPDATA%\Programs\AlgoDock. No administrator access is required.
+4. Open AlgoDock. The same Windows data profile is reused. Review any legacy
+   SET migration before deleting the old portable program folder.
 
-DPAPI pairing secrets belong to the same Windows user/machine. When moving to
-another VPS/user, pair again. Website accounts are unaffected by desktop updates.
-This is a manual portable update, not an automatic updater.
+Later updates:
+- The packaged app checks at startup and every six hours.
+- Choose Update now or Remind me tomorrow. Reminders return after 24 hours,
+  including after a restart. Settings > Application updates checks immediately.
+- Accepted updates are downloaded and checksum-verified before AlgoDock exits.
+  Setup runs silently and the app restarts using the same profile. MT5 stays open.
+- Finish active operations and resolve unsaved drafts first. Close any other
+  AlgoDock instances; setup does not force-close them.
+- Failed installs can require rerunning the official setup. Your data remains.
 
-For a VPS move use Export settings + SET backup, then import on the new VPS.
-Review its paths and include imported installations in commands only after
-checking them. Pair the new VPS with the portal. Account retention applies
-to all paired VPS (180 days default/max; can be shortened in Account settings).
+Data:
+- Settings and default SETs: %LOCALAPPDATA%\AlgoDock (or your --config profile).
+- Custom SET paths are preserved. Legacy default folders are copied when found;
+  originals stay intact. Verify before deleting old folders.
+- Uninstall removes known program files and keeps SET files and the data profile.
+- To move VPS: export/import a settings + SET backup, install MT5/EAs separately,
+  review paths/assignments and pair the new VPS. DPAPI keys cannot be copied to
+  another Windows user/machine. Imported installations are excluded from commands.
