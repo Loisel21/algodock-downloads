@@ -10,25 +10,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch and verify the previously tested package
+      - name: Fetch and verify tested portable and setup artifacts
         shell: python
         run: |
-          import hashlib, json, pathlib, urllib.request, zipfile
+          import hashlib, io, json, pathlib, urllib.request, zipfile
           source=json.loads(pathlib.Path('release-source.json').read_text())
-          with urllib.request.urlopen(source['url'], timeout=180) as response:
-              raw=response.read(110*1024*1024)
-          if hashlib.sha256(raw).hexdigest()!=source['sha256']:
-              raise SystemExit('Upstream artifact checksum mismatch')
-          pathlib.Path('AlgoDock-Windows.zip').write_bytes(raw)
-          with zipfile.ZipFile('AlgoDock-Windows.zip','a',zipfile.ZIP_DEFLATED) as archive:
-              if archive.testzip() is not None: raise SystemExit('Corrupt upstream ZIP')
-              if 'AlgoDock.exe' not in archive.namelist(): raise SystemExit('Missing tested EXE')
-              archive.write('UPDATE_GUIDE.txt','UPDATE_GUIDE.txt')
-          raw=pathlib.Path('AlgoDock-Windows.zip').read_bytes()
-          pathlib.Path('SHA256SUMS.txt').write_text(hashlib.sha256(raw).hexdigest()+'  AlgoDock-Windows.zip\n')
-      - name: Publish downloadable Windows ZIP
+          def artifact(url, expected):
+              with urllib.request.urlopen(url,timeout=180) as response:
+                  raw=response.read(160*1024*1024)
+              if hashlib.sha256(raw).hexdigest()!=expected: raise SystemExit('Artifact checksum mismatch')
+              return raw
+          portable=artifact(source['url'],source['sha256'])
+          with zipfile.ZipFile(io.BytesIO(portable)) as archive:
+              if archive.testzip() is not None or 'AlgoDock.exe' not in archive.namelist(): raise SystemExit('Invalid portable package')
+              if 'UPDATE_GUIDE.txt' not in archive.namelist(): raise SystemExit('Missing update guide')
+              pathlib.Path('UPDATE_GUIDE.txt').write_bytes(archive.read('UPDATE_GUIDE.txt'))
+          pathlib.Path('AlgoDock-Windows.zip').write_bytes(portable)
+          setupzip=artifact(source['setup_url'],source['setup_sha256'])
+          with zipfile.ZipFile(io.BytesIO(setupzip)) as archive:
+              if archive.testzip() is not None or archive.getinfo('AlgoDock-Setup.exe').file_size>150*1024*1024: raise SystemExit('Invalid setup artifact')
+              setup=archive.read('AlgoDock-Setup.exe')
+          if not setup.startswith(b'MZ'): raise SystemExit('Invalid Windows setup')
+          pathlib.Path('AlgoDock-Setup.exe').write_bytes(setup)
+          files=['AlgoDock-Windows.zip','AlgoDock-Setup.exe','UPDATE_GUIDE.txt']
+          pathlib.Path('SHA256SUMS.txt').write_text(''.join(hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()+'  '+p+'\n' for p in files))
+      - name: Publish stable release after all files are uploaded
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(python -c "import json; print(json.load(open('release-source.json'))['version'])")
-          gh release create "v$version" --repo "$GITHUB_REPOSITORY" --target main --title "AlgoDock $version" --notes-file RELEASE_NOTES.md AlgoDock-Windows.zip SHA256SUMS.txt UPDATE_GUIDE.txt
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' > existing.txt; then
+            test "$(cat existing.txt)" = true || { echo "Stable releases are immutable"; exit 1; }
+          else
+            gh release create "v$version" --repo "$GITHUB_REPOSITORY" --target main --title "AlgoDock $version" --notes-file RELEASE_NOTES.md --draft
+          fi
+          gh release upload "v$version" --repo "$GITHUB_REPOSITORY" --clobber AlgoDock-Windows.zip AlgoDock-Setup.exe SHA256SUMS.txt UPDATE_GUIDE.txt
+          gh release edit "v$version" --repo "$GITHUB_REPOSITORY" --draft=false --latest
