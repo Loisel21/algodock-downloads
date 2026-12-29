@@ -1,0 +1,34 @@
+name: Publish tested Windows package
+on:
+  push:
+    paths: ['release-source.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify the previously tested package
+        shell: python
+        run: |
+          import hashlib, json, pathlib, urllib.request, zipfile
+          source=json.loads(pathlib.Path('release-source.json').read_text())
+          with urllib.request.urlopen(source['url'], timeout=180) as response:
+              raw=response.read(110*1024*1024)
+          if hashlib.sha256(raw).hexdigest()!=source['sha256']:
+              raise SystemExit('Upstream artifact checksum mismatch')
+          pathlib.Path('AlgoDock-Windows.zip').write_bytes(raw)
+          with zipfile.ZipFile('AlgoDock-Windows.zip','a',zipfile.ZIP_DEFLATED) as archive:
+              if archive.testzip() is not None: raise SystemExit('Corrupt upstream ZIP')
+              if 'AlgoDock.exe' not in archive.namelist(): raise SystemExit('Missing tested EXE')
+              archive.write('UPDATE_GUIDE.txt','UPDATE_GUIDE.txt')
+          raw=pathlib.Path('AlgoDock-Windows.zip').read_bytes()
+          pathlib.Path('SHA256SUMS.txt').write_text(hashlib.sha256(raw).hexdigest()+'  AlgoDock-Windows.zip\n')
+      - name: Publish downloadable Windows ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python -c "import json; print(json.load(open('release-source.json'))['version'])")
+          gh release create "v$version" --repo "$GITHUB_REPOSITORY" --target main --title "AlgoDock $version" --notes-file RELEASE_NOTES.md AlgoDock-Windows.zip SHA256SUMS.txt UPDATE_GUIDE.txt
