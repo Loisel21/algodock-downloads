@@ -1,11 +1,13 @@
-# AlgoDock 0.15.0
+# AlgoDock 0.16.0
 
-- Durable SET storage in the Windows data profile.
-- Per-user archive retention for all paired VPS: 1–180 days, default 180.
-- Settings + SET ZIP import/export on desktop and web, with preview and hash verification.
-- Imported installations remain excluded from commands until reviewed.
-- Separate private source repository; no application source is published here.
+Windows setup with optional self-updates. Only the current setup is distributed; the portable application ZIP and superseded releases have been retired.
 
-Tested upstream build: 61e5e3c0031851437d6759d719f61831bb001a5b. All 267 Windows Python tests, 72 web tests, native GUI/tray checks and the packaged EXE self-test passed. The previous portal upload step was blocked by hosting and is being retired.
+- Per-user Windows installation, Start menu shortcut and uninstall entry. No administrator access required.
+- Optional updates: Update now or Remind me tomorrow. The 24-hour reminder survives app restarts.
+- Automatic checks at startup and every six hours; manual check in Settings → Application updates.
+- Verified setup download, graceful app exit, unattended installation and automatic restart with the same profile. MT5 stays open.
+- Installation and uninstall preserve the data profile and SET files. Other running AlgoDock instances and parallel setup sessions block installation.
 
-Download and extract the complete ZIP. Read UPDATE_GUIDE.txt before updating. For a VPS move, export/import a backup, review MT5 paths and pair the new VPS. MT5 and EA executables are installed separately.
+First migration from 0.15.0: exit AlgoDock from its tray and run AlgoDock-Setup.exe once. Later updates can be accepted inside the app. Existing profile data and custom SET paths remain supported. Read UPDATE_GUIDE.txt before installing. The setup is not yet code-signed; Windows may show an unknown-publisher prompt.
+
+Validation: 274 Windows Python tests, 73 web tests, packaged EXE checks, native installation/update/restart/profile tests and data-preserving uninstall passed. Upstream commit: 383cc0ea3c47865aa150f0892b19198a90d15505.
