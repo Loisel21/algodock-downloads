@@ -1,4 +1,4 @@
-name: Publish tested Windows package
+name: Publish tested Windows setup
 on:
   push:
     paths: ['release-source.json']
@@ -10,39 +10,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch and verify tested portable and setup artifacts
+      - name: Fetch and verify the tested setup artifact
         shell: python
         run: |
           import hashlib, io, json, pathlib, urllib.request, zipfile
           source=json.loads(pathlib.Path('release-source.json').read_text())
-          def artifact(url, expected):
-              with urllib.request.urlopen(url,timeout=180) as response:
-                  raw=response.read(160*1024*1024)
-              if hashlib.sha256(raw).hexdigest()!=expected: raise SystemExit('Artifact checksum mismatch')
-              return raw
-          portable=artifact(source['url'],source['sha256'])
-          with zipfile.ZipFile(io.BytesIO(portable)) as archive:
-              if archive.testzip() is not None or 'AlgoDock.exe' not in archive.namelist(): raise SystemExit('Invalid portable package')
-              if 'UPDATE_GUIDE.txt' not in archive.namelist(): raise SystemExit('Missing update guide')
-              pathlib.Path('UPDATE_GUIDE.txt').write_bytes(archive.read('UPDATE_GUIDE.txt'))
-          pathlib.Path('AlgoDock-Windows.zip').write_bytes(portable)
-          setupzip=artifact(source['setup_url'],source['setup_sha256'])
-          with zipfile.ZipFile(io.BytesIO(setupzip)) as archive:
+          with urllib.request.urlopen(source['setup_url'],timeout=180) as response:
+              raw=response.read(160*1024*1024)
+          if hashlib.sha256(raw).hexdigest()!=source['setup_sha256']: raise SystemExit('Artifact checksum mismatch')
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
               if archive.testzip() is not None or archive.getinfo('AlgoDock-Setup.exe').file_size>150*1024*1024: raise SystemExit('Invalid setup artifact')
               setup=archive.read('AlgoDock-Setup.exe')
           if not setup.startswith(b'MZ'): raise SystemExit('Invalid Windows setup')
           pathlib.Path('AlgoDock-Setup.exe').write_bytes(setup)
-          files=['AlgoDock-Windows.zip','AlgoDock-Setup.exe','UPDATE_GUIDE.txt']
+          files=['AlgoDock-Setup.exe','UPDATE_GUIDE.txt']
           pathlib.Path('SHA256SUMS.txt').write_text(''.join(hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()+'  '+p+'\n' for p in files))
-      - name: Publish stable release after all files are uploaded
+      - name: Publish current setup after all files are uploaded
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(python -c "import json; print(json.load(open('release-source.json'))['version'])")
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' > existing.txt; then
-            test "$(cat existing.txt)" = true || { echo "Stable releases are immutable"; exit 1; }
+            test "$(cat existing.txt)" = true || { echo "Stable releases are not overwritten"; exit 1; }
           else
             gh release create "v$version" --repo "$GITHUB_REPOSITORY" --target main --title "AlgoDock $version" --notes-file RELEASE_NOTES.md --draft
           fi
-          gh release upload "v$version" --repo "$GITHUB_REPOSITORY" --clobber AlgoDock-Windows.zip AlgoDock-Setup.exe SHA256SUMS.txt UPDATE_GUIDE.txt
+          gh release upload "v$version" --repo "$GITHUB_REPOSITORY" --clobber AlgoDock-Setup.exe SHA256SUMS.txt UPDATE_GUIDE.txt
           gh release edit "v$version" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+      - name: Remove superseded public releases and portable application ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python -c "import json; print(json.load(open('release-source.json'))['version'])")
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isDraft --jq '.[] | select(.isDraft == false) | .tagName' > tags.txt
+          while IFS= read -r tag; do
+            if [ "$tag" != "v$version" ]; then
+              gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+            fi
+          done < tags.txt
