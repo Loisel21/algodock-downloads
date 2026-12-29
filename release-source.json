@@ -1,6 +1,7 @@
 {
-  "version": "0.15.0",
-  "sha256": "7acd22bd8943b085eb083f8a542b0c8510cfb806936134e25868da0a38f0dca7",
-  "upstream_commit": "61e5e3c0031851437d6759d719f61831bb001a5b",
-  "url": "https://sdmntpreastus3.oaiusercontent.com/files/00000000-2758-9212-8eaa-3243f8a1d9be/raw?se=2026-12-29T19%3A09%3A13Z&sp=r&sv=2026-06-06&sr=b&scid=e784c922-3bad-4d91-80d8-10a6de4113e2&skoid=80e81ea6-3c08-46f9-bd84-b87176742bcd&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-29T00%3A53%3A21Z&ske=2026-12-30T00%3A53%3A21Z&sks=b&skv=2026-06-06&sig=krmADcVBJKKG47UWm95KaptW85A52iGNz6cT5zXyCDw%3D"
+  "version": "0.16.0",
+  "upstream_commit": "383cc0ea3c47865aa150f0892b19198a90d15505",
+  "upstream_run": 52598584222,
+  "setup_sha256": "46dd94a321044b6c6baab234c0d6bcb7e6260ecf232bdabcb4163609ccff5597",
+  "setup_url": "https://sdmntprwestus2.oaiusercontent.com/files/00000000-828c-91f8-bc4d-2a7cc28c198f/raw?se=2026-12-29T19%3A52%3A40Z&sp=r&sv=2026-06-06&sr=b&scid=cc0a4092-6346-4b5e-ab9b-986e428be9ff&skoid=80e81ea6-3c08-46f9-bd84-b87176742bcd&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-29T07%3A20%3A17Z&ske=2026-12-30T07%3A20%3A17Z&sks=b&skv=2026-06-06&sig=zn0wCEoEqovC2H9pzoIEMll8j4e/O3HvPxGFhs8HMrY%3D"
 }
