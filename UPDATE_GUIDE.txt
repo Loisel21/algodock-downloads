@@ -1,0 +1,23 @@
+AlgoDock portable Windows update
+
+1. Finish any operation. Choose Exit AlgoDock from the tray menu; closing the
+   main window only hides it.
+2. Back up %LOCALAPPDATA%\AlgoDock and your configured SET folder.
+   A custom --config / ALGODOCK_CONFIG profile uses its own data directory.
+3. Extract the complete new ZIP into a new program folder. Do not copy only EXE.
+4. Start AlgoDock.exe using the same Windows account and configuration profile.
+   Installations, groups, assignments and the DPAPI-protected pairing are kept
+   in the data profile, independently of the program folder.
+5. Check the SET folder and your installations before removing the old program.
+   SETs now default to the data profile\sets directory. Older default SET
+   folders are copied on first launch when found; original files are kept.
+   Check the migration outcome before deleting old folders. Custom paths stay.
+
+DPAPI pairing secrets belong to the same Windows user/machine. When moving to
+another VPS/user, pair again. Website accounts are unaffected by desktop updates.
+This is a manual portable update, not an automatic updater.
+
+For a VPS move use Export settings + SET backup, then import on the new VPS.
+Review its paths and include imported installations in commands only after
+checking them. Pair the new VPS with the portal. Account retention applies
+to all paired VPS (180 days default/max; can be shortened in Account settings).
