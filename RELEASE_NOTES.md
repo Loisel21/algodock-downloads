@@ -1,13 +1,15 @@
-# AlgoDock 0.16.0
+# AlgoDock 0.16.1
 
-Windows setup with optional self-updates. Only the current setup is distributed; the portable application ZIP and superseded releases have been retired.
+Removes the active-input-desktop dependency from the MT5 control adapter and web operations.
 
-- Per-user Windows installation, Start menu shortcut and uninstall entry. No administrator access required.
-- Optional updates: Update now or Remind me tomorrow. The 24-hour reminder survives app restarts.
-- Automatic checks at startup and every six hours; manual check in Settings → Application updates.
-- Verified setup download, graceful app exit, unattended installation and automatic restart with the same profile. MT5 stays open.
-- Installation and uninstall preserve the data profile and SET files. Other running AlgoDock instances and parallel setup sessions block installation.
+- Chart activation verifies the exact MDI child and posts F7 to that chart window, without moving the mouse, taking foreground focus or injecting global keyboard input.
+- Web scans and changes no longer open the desktop scan overlay or force AlgoDock into the foreground.
+- SET exports and input descriptions remain available when screenshots cannot be captured. Screenshot coverage is explicitly marked incomplete in that case.
+- Existing account, process, chart, fresh-value, preview and pending-order ownership checks remain in place.
+- MT5 and AlgoDock must keep running in the same signed-in Windows session with compatible privileges. Logging off and cross-session service control are unsupported.
 
-First migration from 0.15.0: exit AlgoDock from its tray and run AlgoDock-Setup.exe once. Later updates can be accepted inside the app. Existing profile data and custom SET paths remain supported. Read UPDATE_GUIDE.txt before installing. The setup is not yet code-signed; Windows may show an unknown-publisher prompt.
+Update from the packaged application through Settings → Application updates → Check for updates → Update now. The installer preserves the profile and SET paths, keeps MT5 running and restarts AlgoDock after installation. Update approval remains opt-in.
 
-Validation: 274 Windows Python tests, 73 web tests, packaged EXE checks, native installation/update/restart/profile tests and data-preserving uninstall passed. Upstream commit: 383cc0ea3c47865aa150f0892b19198a90d15505.
+Validation: 279 Windows Python tests, 5 additional native tests on a never-activated desktop, 80 portal tests, MCP integration, UI scaling checks, packaged application startup, installer/update/restart checks and data-preserving uninstall passed. Native fixtures verify Windows mechanisms; verify the target MT5 build with a demo account and disconnected RDP before relying on unattended control.
+
+Tested upstream commit: d4532c8c8f6c30f70c3263c9dd373defed2a72fb. Upstream workflow run: 52743231465. Merged upstream commit: ff8fd1b6017a99df932c7e40adf37a9b16e503fd.
