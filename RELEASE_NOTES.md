@@ -1,14 +1,16 @@
-# AlgoDock 0.16.3
+# AlgoDock 0.16.4
 
-Fix MT5 display-name capture for empty separator inputs and presentation-only group rows.
+The signed-in web dashboard automatically connects paired online VPS. Reload the portal after updating.
 
-- Preserve decorative empty-string inputs when they are present in the SET export. They must not be discarded as extra headings.
-- Handle blank presentation-only rows with supporting layout evidence, even when there is no corresponding SET comment.
-- Require a unique ordered match with current SET values. Ambiguous layouts remain unlabelled instead of receiving guessed names.
-- Failed alignment diagnostics now include both MT5 row count and exported SET input count. The updated portal displays the capture reason after Read from MT5 and distinguishes it from unavailable screenshots.
+- Two connection attempts at a time; failed connections retry with increasing delay. Offline VPS do not block dashboard interaction.
+- Existing connections in other tabs/devices are respected. Use Take over connection only when you want to move control.
+- After five minutes in the background, connections close once active operations finish. Returning to the dashboard validates your sign-in and reconnects.
+- Server ownership leases are bound to your browser session and dashboard. Heartbeats never extend the fixed 15-minute control grant; idle connections reauthorize. Expired/revoked sessions lose control.
+- Parameter drafts survive connection loss and VPS switching within the open page. Read from MT5 again before applying; externally changed inputs require a choice before previewing retained edits. Lost changes are never automatically resent.
+- Drafts stay in page memory. Logout, closing or reloading the page clears them. Accounts, pairing, credentials, SET storage and running MT5 terminals are preserved.
 
-Update through Settings → Application updates → Check for updates → Update now. Reload the portal, reconnect your VPS and choose Read from MT5 again. Missing screenshots alone do not prevent text/input-name capture. If names remain unavailable, report the new diagnostic including its row counts. The updater preserves the data profile and SET paths, keeps MT5 running and restarts AlgoDock.
+Update on each VPS through Settings → Application updates → Check for updates → Update now, then reload the web dashboard. Keep AlgoDock running and paired on each VPS.
 
-Validation: 289 Windows Python tests, 5 additional native tests on a non-input desktop, 92 portal tests, MCP integration, UI scaling, packaged application startup and installer/install/update/restart/data-preserving-uninstall checks passed. The native table fixture includes a real exported empty separator and passes with and without an active input desktop. The exact user EA layout has not been inspected; verify the affected EA with a fresh read after updating.
+Validation: 289 Windows Python tests, 5 additional native tests on a non-input desktop, 101 portal tests, MCP integration, UI scaling, packaged application startup and installer/install/update/restart/data-preserving-uninstall checks passed. Live multi-VPS testing in the user's signed-in dashboard was not performed; browser preview infrastructure was unavailable.
 
-Tested upstream commit: 3772d3a584c28cb267e1c4c06aed665001a9ca44. Upstream workflow run: 52757444820. Merged upstream commit: faf604f65ec12ff67c432b355b7098cf60973249.
+Tested upstream commit: 10d3c5b33174a43906f2d5e66819498f0f02cb09. Upstream workflow run: 52763834491. Merged upstream commit: 724c4e0d499292e4e44dee5a2e70bdfa43726dd0.
